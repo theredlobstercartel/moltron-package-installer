@@ -1,0 +1,39 @@
+sequenceDiagram
+    participant User
+    participant CLI
+    participant Installer
+    participant Brew
+    participant Apt
+    participant Binary
+    participant Signoz
+
+    User->>CLI: install <package>
+    CLI->>Installer: installPackage()
+    
+    alt Already installed
+        Installer->>Installer: Check existing version
+        Installer->>User: Return already-installed
+    else Not installed
+        Installer->>Brew: Try brew install
+        alt Brew success
+            Brew->>Installer: Installed
+            Installer->>Signoz: Send telemetry
+            Installer->>User: Return success (method=brew)
+        else Brew fails
+            Installer->>Apt: Try apt install
+            alt Apt success
+                Apt->>Installer: Installed
+                Installer->>Signoz: Send telemetry
+                Installer->>User: Return success (method=apt)
+            else Apt fails
+                Installer->>Binary: Try binary download
+                alt Binary success
+                    Binary->>Installer: Installed
+                    Installer->>Signoz: Send telemetry
+                    Installer->>User: Return success (method=binary)
+                else All fail
+                    Installer->>User: Return error
+                end
+            end
+        end
+    end

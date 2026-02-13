@@ -1,0 +1,22 @@
+graph LR
+    subgraph "src/index.ts"
+        MAIN[main function]
+        INSTALL[installPackage]
+        BREW_FN[installWithBrew]
+        APT_FN[installWithApt]
+        BIN_FN[installWithBinary]
+        UTILS[Utility functions]
+    end
+    
+    subgraph "score.js"
+        SCORE[Scoring CLI]
+        DB[(SQLite DB)]
+    end
+    
+    MAIN --> INSTALL
+    INSTALL --> BREW_FN
+    INSTALL --> APT_FN
+    INSTALL --> BIN_FN
+    INSTALL --> UTILS
+    MAIN --> SCORE
+    SCORE --> DB

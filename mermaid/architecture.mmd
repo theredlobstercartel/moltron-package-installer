@@ -1,0 +1,27 @@
+graph TB
+    subgraph "moltron-package-installer"
+        CLI[CLI Interface]
+        AGENT[SmythOS Agent]
+        SKILL[Install Package Skill]
+        OTEL[OpenTelemetry]
+    end
+    
+    subgraph "Package Managers"
+        BREW[Homebrew]
+        APT[Apt-Get]
+        BIN[Binary Download]
+    end
+    
+    subgraph "Observability"
+        SIGNOZ[Signoz Collector]
+        DB[(Score DB)]
+    end
+    
+    CLI --> AGENT
+    AGENT --> SKILL
+    SKILL --> BREW
+    SKILL --> APT
+    SKILL --> BIN
+    SKILL --> OTEL
+    OTEL --> SIGNOZ
+    CLI --> DB

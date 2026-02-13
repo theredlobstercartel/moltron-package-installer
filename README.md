@@ -1,79 +1,143 @@
-# @smythos/sdk Empty Template
+# 📦 moltron-package-installer
 
-This project is an empty template to get started with [@smythos/sdk](https://www.npmjs.com/package/@smythos/sdk).
+> *Instale pacotes no sistema tentando múltiplos métodos automaticamente*
 
-This project was bootstrapped with [SRE SDK Template : Branch sdk-empty](https://github.com/SmythOS/sre-project-templates/tree/sdk-empty).
+Skill criado com [Moltron](https://github.com/theredlobstercartel) para o ecossistema OpenClaw. Gerencia instalação de pacotes tentando métodos na ordem: **brew → apt → binary download**.
 
-## Getting Started
+## 🚀 Instalação
 
-### Prerequisites
+```bash
+# Clone o repositório
+git clone https://github.com/theredlobstercartel/moltron-package-installer.git
+cd moltron-package-installer
 
--   [Node.js](https://nodejs.org/) (v20 or higher)
--   An API key for an OpenAI model (e.g., `gpt-4o-mini`).
+# Instale dependências
+npm install
 
-### Installation
+# Compile
+npm run build
+```
 
-1.  Clone the repository:
+## 📖 Uso
 
-    ```bash
-    git clone --branch code-agent-minimal https://github.com/smythos/sre-project-templates.git simple-agent-example
-    cd simple-agent-example
-    ```
+### CLI
 
-2.  Install the dependencies:
+```bash
+# Instalar pacote (tenta brew → apt → binary)
+node dist/index.js install <package-name>
 
-    ```bash
-    npm install
-    ```
+# Forçar método específico
+node dist/index.js install <package-name> --force-method=brew
 
-3.  Set up your OpenAI API key:
+# Dry run (mostra o que faria sem executar)
+node dist/index.js install <package-name> --dry-run
+```
 
-    The application uses the [@smythos/sdk](https://www.npmjs.com/package/@smythos/sdk) which has a built-in secret management system called Smyth Vault.
-    During development, we can use a simple json file to store vault secrets.
+### Exemplos
 
-    Create a file in one of the following locations:
+```bash
+# Instalar htop
+node dist/index.js install htop
 
-    -   `~/.smyth/.sre/vault.json` (user home directory : recommended)
-    -   `./.smyth/.sre/vault.json` (local project directory)
+# Forçar instalação via apt
+node dist/index.js install nginx --force-method=apt
 
-    The file should have the following format:
+# Ver o que aconteceria
+node dist/index.js install nodejs --dry-run
+```
 
-    ```json
-    {
-        "default": {
-            "openai": "sk-xxxxxx-Your-OpenAI-API-Key",
-            "anthropic": "",
-            "googleai": "",
-            "groq": "",
-            "togetherai": ""
-        }
-    }
-    ```
+## 🔧 Métodos de Instalação
 
-    for this example code, only the **openai** key is needed, but you can pre-configure other models if you intend to use them.
+| Prioridade | Método | Quando Usado |
+|------------|--------|--------------|
+| 1️⃣ | **Homebrew** | Se brew estiver instalado e pacote existir |
+| 2️⃣ | **Apt** | Se estiver em Ubuntu/Debian com apt |
+| 3️⃣ | **Binary** | Download direto para pacotes conhecidos |
 
-    _Note: We are are preparing a CLI tool that will help you scaffold Smyth Projects and create/manage the vault._
+## 📊 Saída
 
-### Running the Application
+Retorna JSON com resultado da instalação:
 
-1.  Build the project:
+```json
+{
+  "success": true,
+  "method": "brew",
+  "version": "3.2.2",
+  "path": "/home/linuxbrew/.linuxbrew/bin/htop",
+  "duration": 5234
+}
+```
 
-    ```bash
-    npm run build
-    ```
+| Campo | Descrição |
+|-------|-----------|
+| `success` | Se a instalação funcionou |
+| `method` | Qual método funcionou |
+| `version` | Versão detectada do pacote |
+| `path` | Caminho do binário instalado |
+| `duration` | Tempo em milissegundos |
 
-2.  Run the script:
+## 🧪 Scoring
 
-    ```bash
-    npm start
-    ```
+Após usar o skill, avalie com o script de scoring:
 
-    The application will execute `src/index.ts`, demonstrating the different agent interaction methods in your terminal.
+```bash
+node score.js --insert <score>
 
-### Implementing AI Agents
+# Ver histórico
+node score.js --list
+```
 
-Read the [docs](https://smythos.github.io/sre/sdk/) to learn how to implement AI agents.
+**Critérios de avaliação:**
 
-## License
+| Score | Critério |
+|-------|----------|
+| 100 | Instalou no primeiro método (brew) |
+| 90 | Instalou no segundo método (apt) |
+| 70 | Instalou via binary download |
+| 50 | Pacote já estava instalado |
+| 0 | Todos os métodos falharam |
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## 📡 Observabilidade
+
+Este skill envia traces OpenTelemetry para Signoz:
+- Endpoint: `http://localhost:4318`
+- Service name: `moltron-package-installer`
+- Métricas: tempo por método, taxa de sucesso
+
+## 🏗️ Arquitetura
+
+Veja os diagramas Mermaid em `mermaid/`:
+- `architecture.mmd` - Visão geral do sistema
+- `workflow.mmd` - Fluxo de execução
+- `components.mmd` - Relacionamento de componentes
+
+## 🛠️ Desenvolvimento
+
+```bash
+# Editar código
+vim src/index.ts
+
+# Recompilar
+npm run build
+
+# Testar
+node dist/index.js install <package>
+```
+
+## 📦 Stack
+
+- [SmythOS SDK](https://smythos.github.io/sre/sdk/) - Framework de agentes
+- [OpenTelemetry](https://opentelemetry.io/) - Observabilidade
+- [Signoz](https://signoz.io/) - Coletor de traces
+- [Moltron](https://github.com/theredlobstercartel) - Criador de skills
+
+## 🦞 The Red Lobster Cartel
+
+Parte da fábrica de software pessoal onde IA e humanos colaboram.
+
+- **Org**: https://github.com/theredlobstercartel
+- **Main repo**: https://github.com/theredlobstercartel/red-lobster-cartel
+
+---
+
+*Construído com 🦞 e código*
